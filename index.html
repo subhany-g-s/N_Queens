@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dynamic N-Queens Challenge 👑</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        padding: 20px;
+      }
+      .container {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+        padding: 30px;
+        max-width: 900px;
+        width: 100%;
+        position: relative;
+        overflow: hidden;
+      }
+      .container::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #667eea, #764ba2);
+      }
+      .header {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin-bottom: 30px;
+        padding-bottom: 20px;
+        border-bottom: 2px solid #f0f0f0;
+      }
+      .player-info {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+      }
+      .avatar {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 24px;
+        font-weight: bold;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+      }
+      .username {
+        font-size: 18px;
+        font-weight: 600;
+        color: #2d3748;
+      }
+      .setup-section {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+      }
+      .input-group {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .input-group label {
+        font-weight: 600;
+        color: #4a5568;
+      }
+      .board-size-input {
+        padding: 8px 12px;
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        font-size: 16px;
+        font-weight: 600;
+        text-align: center;
+        width: 80px;
+        transition: all 0.3s ease;
+      }
+      .board-size-input:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+      }
+      .game-info {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .status {
+        font-size: 16px;
+        font-weight: 600;
+        padding: 8px 16px;
+        border-radius: 20px;
+        transition: all 0.3s ease;
+      }
+      .status.placing {
+        background: #e6f3ff;
+        color: #0066cc;
+      }
+      .status.conflict {
+        background: #ffe6e6;
+        color: #cc0000;
+        animation: pulse 2s infinite;
+      }
+      .status.solved {
+        background: #e6ffe6;
+        color: #00cc00;
+        animation: celebration 1s ease;
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.7;
+        }
+      }
+      @keyframes celebration {
+        0% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.1);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+      .controls {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .btn {
+        padding: 8px 16px;
+        border: none;
+        border-radius: 20px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        font-size: 14px;
+      }
+      .btn-primary {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+      }
+      .btn-secondary {
+        background: #f7fafc;
+        color: #4a5568;
+        border: 2px solid #e2e8f0;
+      }
+      .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+      }
+      .btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none;
+      }
+      .board-container {
+        display: flex;
+        justify-content: center;
+        margin: 20px 0;
+        overflow-x: auto;
+        padding: 10px;
+      }
+      .chessboard {
+        display: grid;
+        gap: 2px;
+        background: #4a5568;
+        padding: 10px;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        margin: 0 auto;
+      }
+      .cell {
+        aspect-ratio: 1;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        position: relative;
+      }
+      .cell.light {
+        background: #f0f0e0;
+      }
+      .cell.dark {
+        background: #d6e9d6;
+      }
+      .cell:hover {
+        transform: scale(1.05);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+      }
+      .cell.valid-hover {
+        background: #e6f7ff !important;
+        box-shadow: inset 0 0 0 3px #1890ff;
+      }
+      .cell.conflict {
+        box-shadow: inset 0 0 0 3px #ff4d4f;
+        animation: shake 0.5s ease;
+      }
+      @keyframes shake {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        25% {
+          transform: translateX(-3px);
+        }
+        75% {
+          transform: translateX(3px);
+        }
+      }
+      .queen {
+        transition: all 0.3s ease;
+        cursor: move;
+        user-select: none;
+        filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.3));
+      }
+      .queen:hover {
+        transform: scale(1.2);
+        filter: drop-shadow(3px 3px 6px rgba(0, 0, 0, 0.4));
+      }
+      .queen.dragging {
+        opacity: 0.7;
+        transform: scale(1.1);
+        z-index: 1000;
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+        gap: 15px;
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 2px solid #f0f0f0;
+      }
+      .stat {
+        text-align: center;
+        padding: 15px;
+        background: #f7fafc;
+        border-radius: 12px;
+        transition: all 0.3s ease;
+      }
+      .stat:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      }
+      .stat-value {
+        font-size: 24px;
+        font-weight: bold;
+        color: #667eea;
+        margin-bottom: 5px;
+      }
+      .stat-label {
+        font-size: 12px;
+        color: #718096;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+      .celebration {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-size: 80px;
+        pointer-events: none;
+        z-index: 2000;
+        animation: celebrationFloat 2s ease-out forwards;
+      }
+      @keyframes celebrationFloat {
+        0% {
+          opacity: 0;
+          transform: translate(-50%, -50%) scale(0);
+        }
+        50% {
+          opacity: 1;
+          transform: translate(-50%, -50%) scale(1.2);
+        }
+        100% {
+          opacity: 0;
+          transform: translate(-50%, -50%) scale(1) translateY(-100px);
+        }
+      }
+      @media (max-width: 768px) {
+        .container {
+          padding: 20px;
+          margin: 10px;
+        }
+        .header {
+          flex-direction: column;
+          gap: 15px;
+          text-align: center;
+        }
+        .game-info {
+          flex-direction: column;
+          align-items: center;
+        }
+        .controls {
+          justify-content: center;
+        }
+      }
+      .easter-egg {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        font-size: 12px;
+        opacity: 0.3;
+        color: #667eea;
+        font-style: italic;
+      }
+      #allSolutionsGrid {
+        transition: opacity 0.4s ease;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="easter-egg">// Happy coding! 🎉</div>
+      <div class="header">
+        <div class="player-info">
+          <div class="avatar">👑</div>
+          <div class="username">N-Queens Master</div>
+        </div>
+      </div>
+
+      <div class="setup-section">
+        <div class="input-group">
+          <label for="boardSize">Board Size (N):</label>
+          <input
+            type="number"
+            id="boardSize"
+            class="board-size-input"
+            min="3"
+            max="12"
+            value="8"
+          />
+        </div>
+        <button class="btn btn-primary" onclick="createNewGame()">
+          New Game
+        </button>
+      </div>
+
+      <div class="game-info">
+        <div class="status" id="status">
+          Enter board size and click "New Game"
+        </div>
+        <div class="controls">
+          <button class="btn btn-primary" onclick="resetBoard()" disabled>
+            Reset
+          </button>
+          <button class="btn btn-secondary" onclick="autoSolve()" disabled>
+            Auto Solve
+          </button>
+          <button class="btn btn-secondary" onclick="getHint()" disabled>
+            Hint
+          </button>
+        </div>
+      </div>
+
+      <div class="board-container">
+        <div class="chessboard" id="chessboard"></div>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-value" id="queensPlaced">0</div>
+          <div class="stat-label">Queens</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value" id="conflicts">0</div>
+          <div class="stat-label">Conflicts</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value" id="attempts">0</div>
+          <div class="stat-label">Attempts</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value" id="possibleSolutions">0</div>
+          <div class="stat-label">Possible Solutions</div>
+        </div>
+      </div>
+
+      <div style="text-align: center; margin-top: 20px">
+        <button
+          class="btn btn-secondary"
+          id="toggleSolutionsBtn"
+          onclick="toggleSolutions()"
+        >
+          Show All Solutions
+        </button>
+      </div>
+      <div
+        id="allSolutionsGrid"
+        style="
+          display: none;
+          gap: 10px;
+          justify-content: center;
+          padding: 10px;
+          margin-top: 20px;
+          opacity: 0;
+        "
+      ></div>
+    </div>
+
+    <script>
+      class NQueensGame {
+        constructor(boardSize = 8) {
+          this.boardSize = boardSize;
+          this.board = Array(this.boardSize)
+            .fill()
+            .map(() => Array(this.boardSize).fill(false));
+          this.queens = [];
+          this.conflicts = new Set();
+          this.attempts = 0;
+          this.draggedQueen = null;
+          this.isAutoSolving = false;
+          this.initializeBoard();
+          this.updateDisplay();
+          this.updateStats();
+          this.enableControls();
+        }
+
+        initializeBoard() {
+          const chessboard = document.getElementById("chessboard");
+          chessboard.innerHTML = "";
+          chessboard.style.gridTemplateColumns = `repeat(${this.boardSize}, 1fr)`;
+          const cellSize = Math.max(30, Math.min(50, 400 / this.boardSize));
+
+          for (let row = 0; row < this.boardSize; row++) {
+            for (let col = 0; col < this.boardSize; col++) {
+              const cell = document.createElement("div");
+              cell.className = `cell ${
+                (row + col) % 2 === 0 ? "light" : "dark"
+              }`;
+              cell.dataset.row = row;
+              cell.dataset.col = col;
+              cell.style.width = `${cellSize}px`;
+              cell.style.height = `${cellSize}px`;
+              cell.addEventListener("click", (e) => this.handleCellClick(e));
+              cell.addEventListener("dragover", (e) => this.handleDragOver(e));
+              cell.addEventListener("drop", (e) => this.handleDrop(e));
+              cell.addEventListener("mouseenter", (e) =>
+                this.handleCellHover(e, true)
+              );
+              cell.addEventListener("mouseleave", (e) =>
+                this.handleCellHover(e, false)
+              );
+              chessboard.appendChild(cell);
+            }
+          }
+        }
+
+        enableControls() {
+          document
+            .querySelectorAll(".controls .btn")
+            .forEach((btn) => (btn.disabled = false));
+        }
+
+        handleCellClick(event) {
+          if (this.isAutoSolving) return;
+          const row = parseInt(event.target.dataset.row);
+          const col = parseInt(event.target.dataset.col);
+          if (this.board[row][col]) this.removeQueen(row, col);
+          else this.placeQueen(row, col);
+          this.updateDisplay();
+        }
+
+        handleCellHover(event, isEntering) {
+          if (this.isAutoSolving) return;
+          const cell = event.target;
+          const row = parseInt(cell.dataset.row);
+          const col = parseInt(cell.dataset.col);
+          if (isEntering && !this.board[row][col]) {
+            if (this.isValidPlacement(row, col))
+              cell.classList.add("valid-hover");
+          } else {
+            cell.classList.remove("valid-hover");
+          }
+        }
+
+        placeQueen(row, col) {
+          if (this.board[row][col]) return;
+          this.board[row][col] = true;
+          this.queens.push({ row, col });
+          const cell = this.getCell(row, col);
+          const queen = document.createElement("div");
+          queen.className = "queen";
+          queen.innerHTML = "♛";
+          queen.draggable = true;
+          queen.dataset.row = row;
+          queen.dataset.col = col;
+          const queenSize = Math.max(
+            16,
+            Math.min(32, (400 / this.boardSize) * 0.7)
+          );
+          queen.style.fontSize = `${queenSize}px`;
+          queen.addEventListener("dragstart", (e) => this.handleDragStart(e));
+          queen.addEventListener("dragend", (e) => this.handleDragEnd(e));
+          cell.appendChild(queen);
+          this.attempts++;
+        }
+
+        removeQueen(row, col) {
+          if (!this.board[row][col]) return;
+          this.board[row][col] = false;
+          this.queens = this.queens.filter(
+            (q) => q.row !== row || q.col !== col
+          );
+          const cell = this.getCell(row, col);
+          const queen = cell.querySelector(".queen");
+          if (queen) cell.removeChild(queen);
+        }
+
+        handleDragStart(event) {
+          if (this.isAutoSolving) {
+            event.preventDefault();
+            return;
+          }
+          this.draggedQueen = {
+            row: parseInt(event.target.dataset.row),
+            col: parseInt(event.target.dataset.col),
+          };
+          event.target.classList.add("dragging");
+        }
+
+        handleDragEnd(event) {
+          event.target.classList.remove("dragging");
+          this.draggedQueen = null;
+        }
+        handleDragOver(event) {
+          event.preventDefault();
+        }
+
+        handleDrop(event) {
+          event.preventDefault();
+          if (!this.draggedQueen || this.isAutoSolving) return;
+          const newRow = parseInt(event.target.dataset.row);
+          const newCol = parseInt(event.target.dataset.col);
+          if (this.board[newRow][newCol]) return;
+          this.removeQueen(this.draggedQueen.row, this.draggedQueen.col);
+          this.placeQueen(newRow, newCol);
+          this.updateDisplay();
+        }
+
+        isValidPlacement(row, col) {
+          for (let q of this.queens) {
+            if (
+              q.row === row ||
+              q.col === col ||
+              Math.abs(q.row - row) === Math.abs(q.col - col)
+            )
+              return false;
+          }
+          return true;
+        }
+
+        checkConflicts() {
+          this.conflicts.clear();
+          for (let i = 0; i < this.queens.length; i++) {
+            for (let j = i + 1; j < this.queens.length; j++) {
+              const q1 = this.queens[i],
+                q2 = this.queens[j];
+              if (
+                q1.row === q2.row ||
+                q1.col === q2.col ||
+                Math.abs(q1.row - q2.row) === Math.abs(q1.col - q2.col)
+              ) {
+                this.conflicts.add(`${q1.row}-${q1.col}`);
+                this.conflicts.add(`${q2.row}-${q2.col}`);
+              }
+            }
+          }
+        }
+
+        updateDisplay() {
+          this.checkConflicts();
+          for (let row = 0; row < this.boardSize; row++) {
+            for (let col = 0; col < this.boardSize; col++) {
+              const cell = this.getCell(row, col);
+              const isConflict = this.conflicts.has(`${row}-${col}`);
+              cell.classList.toggle("conflict", isConflict);
+            }
+          }
+
+          const status = document.getElementById("status");
+          const queensCount = this.queens.length;
+          if (queensCount === this.boardSize && this.conflicts.size === 0) {
+            status.textContent = "Puzzle Solved! 🎉";
+            status.className = "status solved";
+            this.onPuzzleSolved();
+          } else if (this.conflicts.size > 0) {
+            status.textContent = `${
+              this.conflicts.size / 2
+            } conflicts to resolve`;
+            status.className = "status conflict";
+          } else {
+            status.textContent = `Place ${
+              this.boardSize - queensCount
+            } more queens`;
+            status.className = "status placing";
+          }
+          this.updateStats();
+        }
+
+        onPuzzleSolved() {
+          const celebration = document.createElement("div");
+          celebration.className = "celebration";
+          celebration.innerHTML = "🎉👑🎉";
+          document.body.appendChild(celebration);
+          setTimeout(() => document.body.removeChild(celebration), 2000);
+          this.updateStats();
+        }
+
+        async autoSolve() {
+          if (this.isAutoSolving) return;
+          this.isAutoSolving = true;
+          this.resetBoard();
+          const solution = this.solveNQueens();
+          if (solution) {
+            for (let i = 0; i < solution.length; i++) {
+              await new Promise((resolve) => setTimeout(resolve, 500));
+              this.placeQueen(i, solution[i]);
+              this.updateDisplay();
+            }
+          }
+          this.isAutoSolving = false;
+        }
+
+        solveNQueens() {
+          const solution = [];
+          const isValid = (row, col) => {
+            for (let i = 0; i < row; i++) {
+              if (
+                solution[i] === col ||
+                Math.abs(solution[i] - col) === Math.abs(i - row)
+              )
+                return false;
+            }
+            return true;
+          };
+          const solve = (row) => {
+            if (row === this.boardSize) return true;
+            for (let col = 0; col < this.boardSize; col++) {
+              if (isValid(row, col)) {
+                solution[row] = col;
+                if (solve(row + 1)) return true;
+              }
+            }
+            return false;
+          };
+          if (solve(0)) return solution;
+          return null;
+        }
+
+        getHint() {
+          const solution = this.solveNQueens();
+          if (!solution) return alert("No solution available!");
+          for (let i = 0; i < this.boardSize; i++) {
+            if (!this.board[i][solution[i]]) {
+              this.placeQueen(i, solution[i]);
+              this.updateDisplay();
+              return;
+            }
+          }
+        }
+
+        resetBoard() {
+          this.board = Array(this.boardSize)
+            .fill()
+            .map(() => Array(this.boardSize).fill(false));
+          this.queens = [];
+          this.conflicts.clear();
+          this.attempts++;
+          document.getElementById("chessboard").innerHTML = "";
+          this.initializeBoard();
+          this.updateDisplay();
+        }
+
+        getAllSolutions() {
+          const results = [];
+          const solution = [];
+          const isValid = (row, col) => {
+            for (let i = 0; i < row; i++) {
+              if (
+                solution[i] === col ||
+                Math.abs(solution[i] - col) === Math.abs(i - row)
+              )
+                return false;
+            }
+            return true;
+          };
+          const solve = (row) => {
+            if (row === this.boardSize) {
+              results.push([...solution]);
+              return;
+            }
+            for (let col = 0; col < this.boardSize; col++) {
+              if (isValid(row, col)) {
+                solution[row] = col;
+                solve(row + 1);
+              }
+            }
+          };
+          solve(0);
+          return results;
+        }
+
+        getCell(row, col) {
+          return document.querySelector(
+            `.cell[data-row="${row}"][data-col="${col}"]`
+          );
+        }
+
+        updateStats() {
+          document.getElementById("queensPlaced").textContent =
+            this.queens.length;
+          document.getElementById("conflicts").textContent =
+            this.conflicts.size / 2;
+          document.getElementById("attempts").textContent = this.attempts;
+          document.getElementById("possibleSolutions").textContent =
+            this.getAllSolutions().length;
+        }
+      }
+
+      let game = null;
+      let solutionsVisible = false;
+
+      function createNewGame() {
+        const size = parseInt(document.getElementById("boardSize").value);
+        if (size < 3 || size > 12) {
+          alert("Board size must be between 3 and 12");
+          return;
+        }
+        game = new NQueensGame(size);
+        document.getElementById("toggleSolutionsBtn").textContent =
+          "Show All Solutions";
+        document.getElementById("allSolutionsGrid").style.display = "none";
+        document.getElementById("allSolutionsGrid").style.opacity = "0";
+        solutionsVisible = false;
+      }
+
+      function resetBoard() {
+        if (game) game.resetBoard();
+      }
+      function autoSolve() {
+        if (game) game.autoSolve();
+      }
+      function getHint() {
+        if (game) game.getHint();
+      }
+
+      function toggleSolutions() {
+        if (!game) return alert("Start a game first!");
+        const container = document.getElementById("allSolutionsGrid");
+        const btn = document.getElementById("toggleSolutionsBtn");
+
+        if (solutionsVisible) {
+          container.style.opacity = "0";
+          setTimeout(() => (container.style.display = "none"), 400);
+          btn.textContent = "Show All Solutions";
+          solutionsVisible = false;
+          return;
+        }
+
+        const solutions = game.getAllSolutions();
+        container.innerHTML = "";
+        const cellSize = Math.max(20, Math.min(40, 300 / game.boardSize));
+        container.style.gridTemplateColumns = `repeat(auto-fit, minmax(${
+          cellSize * game.boardSize
+        }px, 1fr))`;
+
+        solutions.forEach((sol) => {
+          const miniBoard = document.createElement("div");
+          miniBoard.style.display = "grid";
+          miniBoard.style.gridTemplateColumns = `repeat(${game.boardSize}, ${cellSize}px)`;
+          miniBoard.style.gap = "1px";
+          miniBoard.style.border = "2px solid #667eea";
+          miniBoard.style.borderRadius = "8px";
+          miniBoard.style.padding = "2px";
+          miniBoard.style.transition = "transform 0.3s ease";
+          miniBoard.onmouseenter = () =>
+            (miniBoard.style.transform = "scale(1.05)");
+          miniBoard.onmouseleave = () =>
+            (miniBoard.style.transform = "scale(1)");
+
+          for (let r = 0; r < game.boardSize; r++) {
+            for (let c = 0; c < game.boardSize; c++) {
+              const cell = document.createElement("div");
+              cell.style.width = `${cellSize}px`;
+              cell.style.height = `${cellSize}px`;
+              cell.style.display = "flex";
+              cell.style.alignItems = "center";
+              cell.style.justifyContent = "center";
+              cell.style.fontSize = `${cellSize * 0.7}px`;
+              cell.style.background = (r + c) % 2 === 0 ? "#f0f0e0" : "#d6e9d6";
+              if (sol[r] === c) cell.innerHTML = "♛";
+              miniBoard.appendChild(cell);
+            }
+          }
+          container.appendChild(miniBoard);
+        });
+
+        container.style.display = "grid";
+        setTimeout(() => (container.style.opacity = "1"), 50);
+        btn.textContent = "Hide Solutions";
+        solutionsVisible = true;
+      }
+    </script>
+  </body>
+</html>
